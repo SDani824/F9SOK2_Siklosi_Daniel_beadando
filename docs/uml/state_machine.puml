@@ -1,0 +1,39 @@
+@startuml
+title Gyártócella Állapotgép és Biztonsági Reteszelés (CellState)
+
+[*] --> Üresjárat : Rendszer indítása\n(READY)
+
+state Üresjárat {
+Üresjárat : Állomások: S1..Q1 várakoznak
+Üresjárat : fault_locked = False
+}
+
+state Működik {
+Működik : Ciklikus gyártás (1 Hz)
+Működik : Darabszám és OEE növekszik
+}
+
+state Blokkolt {
+Blokkolt : Puffer torlódás (B1)
+Blokkolt : Átmeneti várakozás
+}
+
+state Hiba {
+Hiba : Hibakód: E-402 vagy E-999
+Hiba : fault_locked = True (RETEZELVE)
+Hiba : START parancs tiltva!
+}
+
+Üresjárat --> Működik : START parancs
+Működik --> Üresjárat : STOP parancs
+
+Működik --> Blokkolt : Puffer telített
+Blokkolt --> Működik : Puffer felszabadult
+Blokkolt --> Üresjárat : STOP parancs
+
+Üresjárat --> Hiba : FAULT / ESTOP
+Működik --> Hiba : FAULT / ESTOP / Belső hiba (1%)
+Blokkolt --> Hiba : FAULT / ESTOP
+
+Hiba --> Üresjárat : RESET parancs\n(Operátori nyugtázás)
+@enduml

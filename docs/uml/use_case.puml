@@ -1,0 +1,28 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Operátor" as Op
+actor "Gyártócella Szimulátor\n(simulator.py)" as Sim
+
+rectangle "Gyártócella Felügyeleti Rendszer" {
+  usecase "Gyártás indítása / leállítása\n(START / STOP)" as UC1
+  usecase "Termékmodell és sebesség beállítása\n(SET_MODEL / SET_SPEED)" as UC2
+  usecase "Hibainjektálás és Vészleállítás\n(FAULT E-402 / ESTOP E-999)" as UC3
+  usecase "Hiba nyugtázása / Retesz feloldása\n(RESET)" as UC4
+  usecase "Élő OEE és állomásmátrix figyelése" as UC5
+  usecase "CSV riport és TXT napló exportálása" as UC6
+  usecase "1 Hz Telemetria küldése (MQTT QoS 1)" as UC7
+  usecase "OEE számítás és adatnaplózás\n(monitor.py)" as UC8
+}
+
+Op --> UC1
+Op --> UC2
+Op --> UC3
+Op --> UC4
+Op --> UC5
+Op --> UC6
+
+Sim --> UC7
+UC7 ..> UC8 : <<include>>
+@enduml

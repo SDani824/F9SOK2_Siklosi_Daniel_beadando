@@ -1,0 +1,33 @@
+@startuml
+start
+:Rendszer indítása (Start_Gyartocella.ps1);
+:Kezdőállapot: Üresjárat (READY);
+
+repeat
+:1.0 s mintavételi ciklus indítása (1 Hz);
+if (fault_locked == True?) then (igen)
+:Állapot = Hiba (RETEZELVE);
+:Minden állomás (S1-Q1) zárolva;
+if (RESET parancs érkezett?) then (igen)
+:fault_locked = False;
+:Állapot = Üresjárat;
+endif
+else (nem)
+if (running == True?) then (igen)
+:Ciklusidő számítása (modell + sebesség + jitter);
+:Darabszám növelése és selejt ellenőrzése;
+:Állomások (S1-Q1) normál üzemben;
+if (Belső hiba (1%) vagy FAULT parancs?) then (igen)
+:fault_locked = True;
+:Hibakód = E-402;
+endif
+else (nem)
+:Állomások Üresjáratban;
+endif
+endif
+:Telemetria JSON küldése MQTT-n (QoS 1);
+:Monitor fogadja, késleltetést és OEE-t számol;
+:Fájlok frissítése (live_state.json, CSV, TXT);
+repeat while (Folyamat fut)
+stop
+@enduml

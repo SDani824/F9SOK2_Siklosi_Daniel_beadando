@@ -1,0 +1,30 @@
+@startuml
+node "Windows / Linux Munkaállomás (localhost)" {
+
+node "Docker Engine" {
+artifact "Eclipse Mosquitto 2.0\n(Port: 1883, QoS 1)" as Broker
+}
+
+node "Python Virtuális Környezet (.venv)" {
+component "simulator.py\n(Gyártócella Szimulátor)" as Sim
+component "monitor.py & state_machine.py\n(Adatfeldolgozó & OEE)" as Mon
+component "dashboard.py\n(Streamlit HMI :8501)" as Dash
+}
+
+folder "Helyi Fájlrendszer (data/ & logs/)" {
+file "live_state.json" as JSON
+file "telemetry_db.csv\n(Mozgó ablak: 50 sor)" as CSV
+file "production_log.txt" as TXT
+}
+}
+
+Sim <--> Broker : MQTT (telemetry / control)
+Broker --> Mon : MQTT Subscribe (telemetry)
+Dash --> Broker : MQTT Publish (control)
+Mon --> JSON : Írás (1 Hz)
+Mon --> CSV : Írás (1 Hz)
+Mon --> TXT : Append (Események)
+Dash <-- JSON : Olvasás (2s frissítés)
+Dash <-- CSV : Olvasás (2s frissítés)
+Dash <-- TXT : Olvasás (2s frissítés)
+@enduml
